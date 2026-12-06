@@ -1,7 +1,7 @@
-{ lib, stdenv, fetchurl, dpkg, autoPatchelfHook, wrapGAppsHook3
+{ lib, stdenv, fetchurl, dpkg, autoPatchelfHook, wrapGAppsHook3, makeShellWrapper
 , alsa-lib, at-spi2-core, cairo, cups, dbus, expat, glib, gtk3
 , libgbm, libglvnd, libnotify, libsecret, libuuid, libxkbcommon, nspr, nss, openssl
-, pango, udev, xdg-utils
+, cacert, pango, udev, xdg-utils
 , libx11, libxcb, libxcomposite, libxdamage, libxext, libxfixes, libxrandr
 , libxscrnsaver, libxtst
 }:
@@ -19,7 +19,7 @@ stdenv.mkDerivation {
     inherit (source) hash;
   };
 
-  nativeBuildInputs = [ dpkg autoPatchelfHook wrapGAppsHook3 ];
+  nativeBuildInputs = [ dpkg autoPatchelfHook (wrapGAppsHook3.override { makeWrapper = makeShellWrapper; }) ];
 
   buildInputs = [
     alsa-lib at-spi2-core cairo cups dbus expat glib gtk3
@@ -53,6 +53,15 @@ stdenv.mkDerivation {
     gappsWrapperArgs+=(
       --prefix PATH : "${lib.makeBinPath [ xdg-utils ]}"
       --set CHROME_DESKTOP curseforge.desktop
+      --run '
+        if [ -z "''${NODE_EXTRA_CA_CERTS:-}" ]; then
+          ca_file="''${SSL_CERT_FILE:-''${NIX_SSL_CERT_FILE:-/etc/ssl/certs/ca-certificates.crt}}"
+          if [ ! -r "$ca_file" ]; then
+            ca_file="${cacert}/etc/ssl/certs/ca-bundle.crt"
+          fi
+          export NODE_EXTRA_CA_CERTS="$ca_file"
+        fi
+      '
     )
   '';
 

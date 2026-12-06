@@ -42,7 +42,7 @@ xdg-mime default curseforge.desktop x-scheme-handler/cfauth
 xdg-mime query default x-scheme-handler/cfauth
 ```
 
-最後のコマンドが `curseforge.desktop` を返したら、CurseForge でログインをやり直してください。
+最後のコマンドが `curseforge.desktop` を返したら、`nix run` で起動した CurseForge でもブラウザからのログインを試せます。ログイン中は CurseForge を開いたままにしてください。
 
 ## 最新版に更新
 
