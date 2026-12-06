@@ -32,6 +32,18 @@ inputs.curseforge.url = "github:erialsan/curseforge-flake";
 
 システムを再構築すると、アプリメニューまたは `curseforge` コマンドから起動できます。
 
+## ブラウザ経由でログイン
+
+ブラウザから `cfauth://` を受け取るには、デスクトップ環境から `curseforge.desktop` が見える必要があります。システム構成に追加するか、ユーザーのプロファイルにインストールしてください。`nix run` だけではデスクトップエントリがインストールされません。
+
+```sh
+nix profile install github:erialsan/curseforge-flake
+xdg-mime default curseforge.desktop x-scheme-handler/cfauth
+xdg-mime query default x-scheme-handler/cfauth
+```
+
+最後のコマンドが `curseforge.desktop` を返したら、CurseForge でログインをやり直してください。
+
 ## 最新版に更新
 
 Nix があれば更新できます。`curl` と `dpkg-deb` は開発シェルが用意します。
