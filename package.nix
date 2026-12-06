@@ -1,6 +1,6 @@
 { lib, stdenv, fetchurl, dpkg, autoPatchelfHook, wrapGAppsHook3
 , alsa-lib, at-spi2-core, cairo, cups, dbus, expat, glib, gtk3
-, libgbm, libglvnd, libnotify, libsecret, libuuid, libxkbcommon, nspr, nss
+, libgbm, libglvnd, libnotify, libsecret, libuuid, libxkbcommon, nspr, nss, openssl
 , pango, udev, xdg-utils
 , libx11, libxcb, libxcomposite, libxdamage, libxext, libxfixes, libxrandr
 , libxscrnsaver, libxtst
@@ -29,7 +29,8 @@ stdenv.mkDerivation {
     libxscrnsaver libxtst
   ];
 
-  runtimeDependencies = [ libgbm libglvnd libnotify libsecret ];
+  # The bundled .NET Mods Agent loads OpenSSL at runtime.
+  runtimeDependencies = [ libgbm libglvnd libnotify libsecret (lib.getLib openssl) ];
 
   unpackPhase = ''
     runHook preUnpack
