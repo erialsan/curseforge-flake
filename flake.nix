@@ -27,5 +27,14 @@
       devShells.${system}.default = pkgs.mkShell {
         packages = [ pkgs.curl pkgs.dpkg ];
       };
+
+      nixosModules.default = { pkgs, ... }: {
+        environment.systemPackages = [
+          (pkgs.callPackage ./package.nix { })
+          pkgs.xdg-utils
+        ];
+        xdg.mime.enable = true;
+        xdg.mime.defaultApplications."x-scheme-handler/cfauth" = "curseforge.desktop";
+      };
     };
 }

@@ -20,17 +20,23 @@ nix run "path:$PWD"
 inputs.curseforge.url = "tarball+https://codeload.github.com/erialsan/curseforge-flake/tar.gz/refs/heads/main";
 ```
 
-`nixosSystem` の `modules` に以下のモジュールを追加します。ここでは `outputs` の引数で `curseforge` を受け取っています。
+`nixosSystem` の `modules` に以下を追加します。ここでは `outputs` の引数で `curseforge` を受け取っています。
 
 ```nix
-({ pkgs, ... }: {
-  environment.systemPackages = [
-    curseforge.packages.${pkgs.stdenv.hostPlatform.system}.curseforge
-  ];
-})
+curseforge.nixosModules.default
 ```
 
-システムを再構築すると、アプリメニューまたは `curseforge` コマンドから起動できます。
+モジュールは CurseForge と `xdg-open` をシステムに導入し、`cfauth://` の既定のハンドラーを設定します。システムを再構築したら、アプリメニューまたは `curseforge` コマンドから起動できます。
+
+モジュールは、システムの Mesa と glibc に合わせるため、NixOS の `pkgs` で CurseForge を組み立てます。プロプライエタリパッケージの利用を制限している場合は、既存の許可条件に `curseforge` を追加してください。許可条件がまだない場合の設定例です。
+
+```nix
+{ lib, ... }: {
+  nixpkgs.config.allowUnfreePredicate = pkg: lib.getName pkg == "curseforge";
+}
+```
+
+`nix run` で `GLIBC_*` が見つからないという Mesa エラーが出る場合は、システムとパッケージの Nixpkgs が異なる可能性があります。上のモジュールを使うか、一時的に `nix run "$flake" -- --disable-gpu` で GPU アクセラレーションを無効にして起動してください。
 
 ## ブラウザ経由でログイン
 
@@ -55,6 +61,8 @@ nix build --refresh tarball+https://codeload.github.com/erialsan/curseforge-flak
 ```
 
 同じブラウザセッションで開けない場合は、ブラウザを再起動してからログインをやり直してください。パッケージを更新したときは上のコマンドを再実行すると、登録先も更新できます。
+
+Vivaldi で認証後に自動で戻らない場合は、認証完了ページの **Open App** または **Continue With App** をクリックし、外部アプリを開く確認が出たら許可してください。CurseForge を開いた状態で `xdg-open 'cfauth://login'` を実行すると、ブラウザを経由せずに URI の受け渡しを確認できます。このテスト URL には認証情報が入っていないため、ログインは完了しません。実際の認証 URL にはトークンが含まれます。
 
 ## 最新版に更新
 
