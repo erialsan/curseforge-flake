@@ -1,2 +1,44 @@
 # curseforge-flake
-appimageは動かん
+
+CurseForge 公式の Linux 向け `.deb` を NixOS 用にパッケージ化する flake です。対応アーキテクチャは `x86_64-linux` です。
+
+## 起動
+
+このリポジトリのディレクトリで実行します。flake 内の Nixpkgs 設定で、プロプライエタリな CurseForge パッケージの利用を許可しています。
+
+```sh
+nix run "path:$PWD"
+```
+
+`nix build` で成果物を作る場合も、`nix build "path:$PWD"` を使えます。
+
+## NixOS のシステム構成に追加
+
+自分の flake の入力に以下を追加します。ローカルのクローンを使う場合は `path:/path/to/curseforge-flake` を指定します。
+
+```nix
+inputs.curseforge.url = "github:erialsan/curseforge-flake";
+```
+
+`nixosSystem` の `modules` に以下のモジュールを追加します。ここでは `outputs` の引数で `curseforge` を受け取っています。
+
+```nix
+({ pkgs, ... }: {
+  environment.systemPackages = [
+    curseforge.packages.${pkgs.stdenv.hostPlatform.system}.curseforge
+  ];
+})
+```
+
+システムを再構築すると、アプリメニューまたは `curseforge` コマンドから起動できます。
+
+## 最新版に更新
+
+`curl`、`dpkg-deb`、`nix` がある環境で、次のコマンドを実行します。
+
+```sh
+./scripts/update.sh
+nix build "path:$PWD"
+```
+
+更新スクリプトは[公式の最新版 URL](https://curseforge.overwolf.com/downloads/curseforge-latest-linux.deb) から取得し、バージョンと SHA-256 を `source.json` に記録します。配布元が同じ URL のファイルを差し替えると、旧版が Nix ストアにない環境ではハッシュ検証に失敗します。その場合は更新スクリプトを再実行してください。
