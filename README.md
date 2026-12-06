@@ -17,7 +17,7 @@ nix run "path:$PWD"
 自分の flake の入力に以下を追加します。ローカルのクローンを使う場合は `path:/path/to/curseforge-flake` を指定します。
 
 ```nix
-inputs.curseforge.url = "github:erialsan/curseforge-flake";
+inputs.curseforge.url = "tarball+https://codeload.github.com/erialsan/curseforge-flake/tar.gz/refs/heads/main";
 ```
 
 `nixosSystem` の `modules` に以下のモジュールを追加します。ここでは `outputs` の引数で `curseforge` を受け取っています。
@@ -37,12 +37,24 @@ inputs.curseforge.url = "github:erialsan/curseforge-flake";
 ブラウザから `cfauth://` を受け取るには、デスクトップ環境から `curseforge.desktop` が見える必要があります。システム構成に追加するか、ユーザーのプロファイルにインストールしてください。`nix run` だけではデスクトップエントリがインストールされません。
 
 ```sh
-nix profile install github:erialsan/curseforge-flake
+nix profile install tarball+https://codeload.github.com/erialsan/curseforge-flake/tar.gz/refs/heads/main
 xdg-mime default curseforge.desktop x-scheme-handler/cfauth
 xdg-mime query default x-scheme-handler/cfauth
 ```
 
 最後のコマンドが `curseforge.desktop` を返したら、`nix run` で起動した CurseForge でもブラウザからのログインを試せます。ログイン中は CurseForge を開いたままにしてください。
+
+プロファイルにインストールしてもブラウザからアプリを開けない場合は、ユーザーのデスクトップエントリ用ディレクトリに直接登録できます。この方法でも起動には `nix run` を使えます。
+
+```sh
+data_dir="${XDG_DATA_HOME:-$HOME/.local/share}"
+mkdir -p "$data_dir/applications" "$data_dir/curseforge"
+nix build --refresh tarball+https://codeload.github.com/erialsan/curseforge-flake/tar.gz/refs/heads/main --out-link "$data_dir/curseforge/package" &&
+  ln -sfn "$data_dir/curseforge/package/share/applications/curseforge.desktop" "$data_dir/applications/curseforge.desktop" &&
+  xdg-mime default curseforge.desktop x-scheme-handler/cfauth
+```
+
+同じブラウザセッションで開けない場合は、ブラウザを再起動してからログインをやり直してください。パッケージを更新したときは上のコマンドを再実行すると、登録先も更新できます。
 
 ## 最新版に更新
 
