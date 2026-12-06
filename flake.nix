@@ -23,5 +23,9 @@
         program = "${curseforge}/bin/curseforge";
         meta.description = "Launch CurseForge";
       };
+
+      devShells.${system}.default = pkgs.mkShell {
+        packages = [ pkgs.curl pkgs.dpkg ];
+      };
     };
 }

@@ -34,10 +34,10 @@ inputs.curseforge.url = "github:erialsan/curseforge-flake";
 
 ## 最新版に更新
 
-`curl`、`dpkg-deb`、`nix` がある環境で、次のコマンドを実行します。
+Nix があれば更新できます。`curl` と `dpkg-deb` は開発シェルが用意します。
 
 ```sh
-./scripts/update.sh
+nix develop "path:$PWD" -c ./scripts/update.sh
 nix build "path:$PWD"
 ```
 
