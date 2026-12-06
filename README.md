@@ -36,7 +36,7 @@ curseforge.nixosModules.default
 }
 ```
 
-`nix run` で `GLIBC_*` が見つからないという Mesa エラーが出る場合は、システムとパッケージの Nixpkgs が異なる可能性があります。上のモジュールを使うか、一時的に `nix run "$flake" -- --disable-gpu` で GPU アクセラレーションを無効にして起動してください。
+`nix run` や `nix profile install` で使う単体パッケージは、ホストの Mesa とパッケージの glibc が食い違う環境でも起動できるよう、GPU アクセラレーションを無効にしています。ハードウェアアクセラレーションを使う場合は、上の NixOS モジュールで導入してください。
 
 ## ブラウザ経由でログイン
 
@@ -57,8 +57,11 @@ data_dir="${XDG_DATA_HOME:-$HOME/.local/share}"
 mkdir -p "$data_dir/applications" "$data_dir/curseforge"
 nix build --refresh tarball+https://codeload.github.com/erialsan/curseforge-flake/tar.gz/refs/heads/main --out-link "$data_dir/curseforge/package" &&
   ln -sfn "$data_dir/curseforge/package/share/applications/curseforge.desktop" "$data_dir/applications/curseforge.desktop" &&
+  nix shell nixpkgs#desktop-file-utils -c update-desktop-database "$data_dir/applications" &&
   xdg-mime default curseforge.desktop x-scheme-handler/cfauth
 ```
+
+Vivaldi の「開くアプリを選択」で候補が空の場合は、`nix shell nixpkgs#glib.bin -c gio mime x-scheme-handler/cfauth` で登録済みアプリに `curseforge.desktop` が表示されるか確認してください。デスクトップキャッシュの更新により、ユーザーディレクトリに置いたランチャーがアプリ選択画面の候補にも出るようになります。
 
 同じブラウザセッションで開けない場合は、ブラウザを再起動してからログインをやり直してください。パッケージを更新したときは上のコマンドを再実行すると、登録先も更新できます。
 

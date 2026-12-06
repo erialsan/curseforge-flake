@@ -10,7 +10,7 @@
         inherit system;
         config.allowUnfreePredicate = pkg: nixpkgs.lib.getName pkg == "curseforge";
       };
-      curseforge = pkgs.callPackage ./package.nix { };
+      curseforge = pkgs.callPackage ./package.nix { softwareRendering = true; };
     in
     {
       packages.${system} = {
@@ -35,6 +35,7 @@
         ];
         xdg.mime.enable = true;
         xdg.mime.defaultApplications."x-scheme-handler/cfauth" = "curseforge.desktop";
+        xdg.mime.addedAssociations."x-scheme-handler/cfauth" = "curseforge.desktop";
       };
     };
 }

@@ -4,6 +4,7 @@
 , cacert, pango, udev, xdg-utils
 , libx11, libxcb, libxcomposite, libxdamage, libxext, libxfixes, libxrandr
 , libxscrnsaver, libxtst
+, softwareRendering ? false
 }:
 
 let
@@ -62,6 +63,7 @@ stdenv.mkDerivation {
           export NODE_EXTRA_CA_CERTS="$ca_file"
         fi
       '
+      ${lib.optionalString softwareRendering "--add-flags --disable-gpu"}
     )
   '';
 
