@@ -1,6 +1,6 @@
 { lib, stdenv, fetchurl, dpkg, autoPatchelfHook, wrapGAppsHook3
 , alsa-lib, at-spi2-core, cairo, cups, dbus, expat, glib, gtk3
-, libgbm, libnotify, libsecret, libuuid, libxkbcommon, nspr, nss
+, libgbm, libglvnd, libnotify, libsecret, libuuid, libxkbcommon, nspr, nss
 , pango, udev, xdg-utils
 , libx11, libxcb, libxcomposite, libxdamage, libxext, libxfixes, libxrandr
 , libxscrnsaver, libxtst
@@ -23,13 +23,13 @@ stdenv.mkDerivation {
 
   buildInputs = [
     alsa-lib at-spi2-core cairo cups dbus expat glib gtk3
-    libgbm libnotify libsecret libuuid libxkbcommon nspr nss
+    libgbm libglvnd libnotify libsecret libuuid libxkbcommon nspr nss
     pango udev stdenv.cc.cc.lib
     libx11 libxcb libxcomposite libxdamage libxext libxfixes libxrandr
     libxscrnsaver libxtst
   ];
 
-  runtimeDependencies = [ libgbm libnotify libsecret ];
+  runtimeDependencies = [ libgbm libglvnd libnotify libsecret ];
 
   unpackPhase = ''
     runHook preUnpack
